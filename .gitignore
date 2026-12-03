@@ -1,3 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
+
+.env
+logs/
+config/airflow.cfg
+data/wine_clean.csv
