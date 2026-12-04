@@ -19,6 +19,9 @@ def parse_args():
 
 def main():
     args = parse_args()
+    print(f"===== Preprocessing des données Wine Quality =====")
+    print(f"Fichiers d'entrée : rouge = {args.red}, blanc = {args.white}")
+    print(f"Fichier de sortie : {args.out}")
 
     # Lecture des deux fichiers (séparateur point-virgule)
     red = pd.read_csv(args.red, sep=";")
