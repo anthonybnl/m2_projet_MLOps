@@ -5,3 +5,6 @@ __pycache__/
 .env
 logs/
 config/airflow.cfg
+
+mlflow.db
+mlruns/
