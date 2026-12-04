@@ -1,0 +1,26 @@
+# Direction artistique : bordeaux, crème et rose, typographie serif éditoriale.
+
+[theme]
+base = "light"
+primaryColor = "#832A2C"
+backgroundColor = "#F3ECDC"
+secondaryBackgroundColor = "#EAE0CC"
+textColor = "#3B1517"
+linkColor = "#832A2C"
+borderColor = "#D8C9B0"
+showWidgetBorder = true
+baseRadius = "small"
+buttonRadius = "full"
+font = "Newsreader:https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap, serif"
+headingFont = "Instrument Serif:https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap, serif"
+headingFontWeights = 400
+chartCategoricalColors = ["#832A2C", "#C2585A", "#B89A74"]
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
