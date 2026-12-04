@@ -10,7 +10,7 @@ BASE = "/opt/airflow"  # dossier du projet dans le conteneur
 sys.path.insert(0, f"{BASE}/src")  # pour importer les fonctions des scripts
 
 CLEAN = "data/wine_clean.csv"  # données préparées du lot en cours
-REFERENCE = "data/wine_reference.csv"  # données de référence pour la détection de dérive
+REFERENCE = "data/reference.csv"  # données de référence pour la détection de dérive
 
 
 @dag(
@@ -39,7 +39,7 @@ REFERENCE = "data/wine_reference.csv"  # données de référence pour la détect
 )
 def wine_quality_pipeline():
 
-    # 1. preprocessing
+    # Preprocessing
     preprocessing = BashOperator(
         task_id="preprocessing",
         # bash_command=f"python src/prepare_data.py --red {{{{ params.raw_file_red_wine }}}} --white {{{{ params.raw_file_white_wine }}}} --out {CLEAN}",
@@ -47,11 +47,32 @@ def wine_quality_pipeline():
         cwd=BASE,
     )
 
-        # 2. Monitoring : s'il n'y a pas de dérive, les tâches suivantes sont sautées (skipped)
+    # Monitoring : s'il n'y a pas de dérive, les tâches suivantes sont sautées (skipped)
     @task.short_circuit
     def check_drift(params=None):
         from check_drift import check_drift as compute
-        return compute(f"{BASE}/{CLEAN}", f"{BASE}/{REFERENCE}", params["drift_threshold"])
+
+        return compute(
+            f"{BASE}/{CLEAN}", f"{BASE}/{REFERENCE}", params["drift_threshold"]
+        )
+
+    # Training
+    train = BashOperator(
+        task_id="train",
+        bash_command=(
+            f"python src/train.py --data {CLEAN} --model rf --class_weight balanced"
+        ),
+        cwd=BASE,
+    )
+
+    # On enregistre le modèle seulement s'il est meilleur que le modèle de référence
+    @task
+    def register_if_better():
+        from register_if_better import register_if_better as decide
+
+        decide(f"{BASE}/{CLEAN}", f"{BASE}/{REFERENCE}")
+
+    preprocessing >> check_drift() >> train >> register_if_better()
 
 
 wine_quality_pipeline()
