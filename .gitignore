@@ -1,10 +1,17 @@
+# python
 .venv/
 __pycache__/
 *.pyc
 
+# environment variables
 .env
 logs/
 config/airflow.cfg
+
+# airflow
+docker-data/
+
+# mlflow
 
 mlflow.db
 mlruns/
