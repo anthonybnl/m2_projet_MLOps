@@ -56,13 +56,15 @@ def train_model(args, X_train, y_train):
     recherche.fit(X_train, y_train)
     seuil = float(recherche.best_threshold_)
 
+    print(f"Seuil retenu : {seuil}")
+
     # predict applique directement le seuil retenu
     model = FixedThresholdClassifier(build_model(args), threshold=seuil)
     model.fit(X_train, y_train)
     return model, seuil
 
 
-def evaluate(model, X_test, y_test):
+def evaluate(model, X_test, y_test, beta):
     y_pred = model.predict(X_test)
     y_proba = model.predict_proba(X_test)[:, 1]
     return {
@@ -70,7 +72,7 @@ def evaluate(model, X_test, y_test):
         "precision": precision_score(y_test, y_pred, zero_division=0),
         "recall": recall_score(y_test, y_pred),
         "f1": f1_score(y_test, y_pred, zero_division=0),
-        "f05": fbeta_score(y_test, y_pred, beta=0.5, zero_division=0),
+        "f05": fbeta_score(y_test, y_pred, beta=beta, zero_division=0),
         "auc": roc_auc_score(y_test, y_proba),
     }
 
@@ -92,7 +94,7 @@ def main():
 
         model, seuil = train_model(args, X_train, y_train)
         mlflow.log_param("seuil", seuil)
-        metrics = evaluate(model, X_test, y_test)
+        metrics = evaluate(model, X_test, y_test, args.beta)
         mlflow.log_metrics(metrics)
 
         signature = mlflow.models.infer_signature(X_test, model.predict(X_test))
