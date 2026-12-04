@@ -8,3 +8,8 @@ __pycache__/
 
 # airflow
 docker-data/
+
+# mlflow
+
+mlflow.db
+mlruns/
