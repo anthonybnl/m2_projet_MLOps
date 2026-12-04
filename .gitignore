@@ -5,6 +5,8 @@ __pycache__/
 
 # environment variables
 .env
+logs/
+config/airflow.cfg
 
 # airflow
 docker-data/

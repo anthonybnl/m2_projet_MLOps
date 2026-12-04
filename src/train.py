@@ -15,7 +15,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 TARGET = "bon_vin"
-EXPERIMENT = "bon_vain-default"
+EXPERIMENT = "wine"
 
 # Chargement des variables d'environnement
 load_dotenv()
