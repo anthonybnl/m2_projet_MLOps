@@ -1,0 +1,50 @@
+"""DAG pipeline complet dataset Wine Quality"""
+
+import sys
+from datetime import datetime
+
+from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import Param, dag, task
+
+BASE = "/opt/airflow"  # dossier du projet dans le conteneur
+sys.path.insert(0, f"{BASE}/src")  # pour importer les fonctions des scripts
+
+CLEAN = "data/wine_clean.csv"  # données préparées du lot en cours
+
+
+@dag(
+    schedule="@monthly",  # chaque mois, un nouveau lot de clients arrive
+    start_date=datetime(2026, 11, 1),
+    catchup=False,
+    tags=["mlops", "tp3"],
+    # Paramètres modifiables au lancement (bouton « Trigger » de l'interface)
+    params={
+        "raw_file_red_wine": Param(
+            "data/winequality-red.csv",
+            type="string",
+            description="Fichier brut du lot à traiter (vins rouges)",
+        ),
+        "raw_file_white_wine": Param(
+            "data/winequality-white.csv",
+            type="string",
+            description="Fichier brut du lot à traiter (vins blancs)",
+        ),
+        "drift_threshold": Param(
+            0.2,
+            type="number",
+            description="Seuil de dérive au-delà duquel on réentraîne",
+        ),
+    },
+)
+def wine_quality_pipeline():
+
+    # 1. preprocessing
+    preprocessing = BashOperator(
+        task_id="preprocessing",
+        # bash_command=f"python src/prepare_data.py --red {{{{ params.raw_file_red_wine }}}} --white {{{{ params.raw_file_white_wine }}}} --out {CLEAN}",
+        bash_command=f"python src/prepare_data.py --red {{{{ params.raw_file_red_wine }}}} --white {{{{ params.raw_file_white_wine }}}} --out {CLEAN}",
+        cwd=BASE,
+    )
+
+
+wine_quality_pipeline()
