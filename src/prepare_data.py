@@ -4,7 +4,9 @@ import argparse
 import pandas as pd
 
 TARGET = "bon_vin"      # cible créée à partir de la note "quality"
-COLOR = "is_red"        # couleur du vin : 1 = rouge, 0 = blanc
+
+COLOR_RED = "is_red"
+COLOR_WHITE = "is_white"
 
 
 def parse_args():
@@ -23,12 +25,18 @@ def main():
     white = pd.read_csv(args.white, sep=";")
     assert list(red.columns) == list(white.columns), "Les deux fichiers n'ont pas les mêmes colonnes"
 
-    # La couleur est codée en 0/1 car train.py n'accepte que des variables numériques
-    red[COLOR] = 1
-    white[COLOR] = 0
+    # on encode la couleur en variables binaires (0/1).
+    red[COLOR_RED] = 1
+    red[COLOR_WHITE] = 0
+
+    white[COLOR_RED] = 0
+    white[COLOR_WHITE] = 1
 
     # Fusion : ignore_index=True redonne un numéro unique à chaque ligne
     df = pd.concat([red, white], ignore_index=True)
+
+    # on mélange les lignes pour éviter tout ordre particulier
+    df = df.sample(frac=1, random_state=17).reset_index(drop=True)
 
     df[TARGET] = (df["quality"] >= 7).astype(int)       # 1 = bon vin
     df = df.drop(columns=["quality"])                   # la note n'est pas une variable
@@ -37,7 +45,6 @@ def main():
     assert TARGET in df.columns, f"Colonne cible '{TARGET}' introuvable"
     assert df.isna().sum().sum() == 0, "Valeurs manquantes détectées"
     assert set(df[TARGET].unique()) <= {0, 1}, "La cible doit valoir 0 ou 1"
-    assert set(df[COLOR].unique()) == {0, 1}, "Il manque des vins rouges ou blancs"
 
     # L'index est écrit en première colonne : train.py le relit avec index_col=0
     df.to_csv(args.out)

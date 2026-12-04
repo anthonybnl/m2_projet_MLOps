@@ -5,4 +5,3 @@ __pycache__/
 .env
 logs/
 config/airflow.cfg
-data/wine_clean.csv
