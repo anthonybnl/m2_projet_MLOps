@@ -35,6 +35,12 @@ REFERENCE = "data/reference.csv"  # données de référence pour la détection d
             type="number",
             description="Seuil de dérive au-delà duquel on réentraîne",
         ),
+        # paramètre choix du modèle : liste déroulante avec les modèles disponibles
+        "model_choice": Param(
+            "rf",
+            enum=["rf", "logreg", "hgbc"],
+            description="Choix du modèle à entraîner",
+        ),
     },
 )
 def wine_quality_pipeline():
@@ -60,7 +66,7 @@ def wine_quality_pipeline():
     train = BashOperator(
         task_id="train",
         bash_command=(
-            f"python src/train.py --data {CLEAN} --model rf --class_weight balanced"
+            f"python src/train.py --data {CLEAN} --model {{{{ params.model_choice }}}} --class_weight balanced"
         ),
         cwd=BASE,
     )
