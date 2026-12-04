@@ -42,6 +42,8 @@ def main():
         lot.to_csv(out, sep=";", index=False)
         print(f"{len(lot)} vins, taux de bons vins = {(lot['quality'] >= 7).mean():.1%} -> {out}")
 
+# python src/simulate_batch.py --mode crise
+# python src/simulate_batch.py --mode normal
 
 if __name__ == "__main__":
     main()
