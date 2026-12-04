@@ -6,48 +6,11 @@ Dataset : [Wine Quality](https://archive.ics.uci.edu/dataset/186/wine+quality)
 
 ## Analyse exploratoire des données
 
-### La cible : quality
+Cible de notre analyse : `bon_vin` (variable binaire, 0 ou 1).  
+Elle prend la valeur `1` si la qualité du vin (note entiètre sur 10 ) est supérieure ou égale à 7, et `0` sinon.
 
-La cible est une variable entiere, entre 3 et 9 :
+Nous avons 6497 lignes dans notre dataset.
 
-![](doc/eda/eda_stats_quality.png)
+**Proportion de bons vins : `19.7%`**. Les classes sont donc légèrement déséquilibrées.
 
-Voici la distribution des différentes valeurs de la cible :
-
-![](doc/eda/eda_quality_distribution.png)
-
-Voici un boxplot de la cible :
-
-![](doc/eda/eda_quality_boxplot.png)
-
-### Les couleurs des vins : color
-
-La couleur des vins est une variable catégorielle :
-
-![](doc/eda/eda_couleurs.png)
-
-Cette variable a été ajoutée en fusionnant les deux fichiers du dataset.
-
-### Les autres variables du dataset
-
-Les autres variables du dataset sont quantitatives :
-
-- fixed acidity
-- volatile acidity
-- citric acid
-- residual sugar
-- chlorides
-- free sulfur dioxide
-- total sulfur dioxide
-- density
-- pH
-- sulphates
-- alcohol
-
-Leurs distributions suivent des courbes en cloche.
-
-Certaines variables peuvent présenter des légères asymétries ou des valeurs aberrantes.
-
-Exemple avec la variable `volatile acidity` :
-
-![](doc/eda/eda_numerique_volatile%20acidity.png)
+Lien vers l'EDA : [EDA](doc/EDA.md)
