@@ -10,6 +10,7 @@ BASE = "/opt/airflow"  # dossier du projet dans le conteneur
 sys.path.insert(0, f"{BASE}/src")  # pour importer les fonctions des scripts
 
 CLEAN = "data/wine_clean.csv"  # données préparées du lot en cours
+REFERENCE = "data/wine_reference.csv"  # données de référence pour la détection de dérive
 
 
 @dag(
@@ -45,6 +46,12 @@ def wine_quality_pipeline():
         bash_command=f"python src/prepare_data.py --red {{{{ params.raw_file_red_wine }}}} --white {{{{ params.raw_file_white_wine }}}} --out {CLEAN}",
         cwd=BASE,
     )
+
+        # 2. Monitoring : s'il n'y a pas de dérive, les tâches suivantes sont sautées (skipped)
+    @task.short_circuit
+    def check_drift(params=None):
+        from check_drift import check_drift as compute
+        return compute(f"{BASE}/{CLEAN}", f"{BASE}/{REFERENCE}", params["drift_threshold"])
 
 
 wine_quality_pipeline()

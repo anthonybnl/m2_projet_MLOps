@@ -63,4 +63,6 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
+    print(f"Vérification de dérive pour le nouveau lot : {args.new}")
+    print(f"Données de référence : {args.ref}")
     check_drift(args.new, args.ref, args.threshold)
